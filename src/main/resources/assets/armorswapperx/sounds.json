@@ -1,0 +1,74 @@
+{
+  "ui_open": {
+    "sounds": [
+      {
+        "name": "armorswapperx:ui_open",
+        "stream": false
+      }
+    ]
+  },
+  "ui_close": {
+    "sounds": [
+      {
+        "name": "armorswapperx:ui_close",
+        "stream": false
+      }
+    ]
+  },
+  "ui_hover": {
+    "sounds": [
+      {
+        "name": "armorswapperx:ui_hover",
+        "stream": false
+      }
+    ]
+  },
+  "ui_click": {
+    "sounds": [
+      {
+        "name": "armorswapperx:ui_click",
+        "stream": false
+      }
+    ]
+  },
+  "ui_tab": {
+    "sounds": [
+      {
+        "name": "armorswapperx:ui_tab",
+        "stream": false
+      }
+    ]
+  },
+  "ui_equip": {
+    "sounds": [
+      {
+        "name": "armorswapperx:ui_equip",
+        "stream": false
+      }
+    ]
+  },
+  "ui_unequip": {
+    "sounds": [
+      {
+        "name": "armorswapperx:ui_unequip",
+        "stream": false
+      }
+    ]
+  },
+  "ui_error": {
+    "sounds": [
+      {
+        "name": "armorswapperx:ui_error",
+        "stream": false
+      }
+    ]
+  },
+  "ui_rename_save": {
+    "sounds": [
+      {
+        "name": "armorswapperx:ui_rename_save",
+        "stream": false
+      }
+    ]
+  }
+}

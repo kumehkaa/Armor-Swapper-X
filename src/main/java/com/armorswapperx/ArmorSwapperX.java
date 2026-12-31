@@ -45,6 +45,7 @@ public class ArmorSwapperX {
         IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modEventBus);
         MENUS.register(modEventBus);
+        ArmorSwapperSounds.register(modEventBus);
         modEventBus.addListener(this::addCreativeItems);
         ArmorLoadoutNetwork.register();
     }

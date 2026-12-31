@@ -42,7 +42,7 @@ public class ArmorLoadoutMenu
 extends AbstractContainerMenu {
     private static final EquipmentSlot[] ARMOR_SLOTS = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
     private final SimpleContainer loadoutItems = new SimpleContainer(ARMOR_SLOTS.length);
-    private final ContainerData menuData = new SimpleContainerData(1);
+    private final ContainerData menuData = new SimpleContainerData(2);
     private final ItemStack tool;
     private final int activeLoadout;
 
@@ -55,6 +55,7 @@ extends AbstractContainerMenu {
         super((MenuType)ArmorSwapperX.ARMOR_LOADOUT_MENU.get(), containerId);
         this.tool = tool;
         this.activeLoadout = this.getEffectiveActiveLoadout(playerInventory, tool);
+        this.menuData.set(1, this.activeLoadout);
         this.loadSelectedLoadout();
         for (int i = 0; i < ARMOR_SLOTS.length; ++i) {
             final EquipmentSlot equipmentSlot = ARMOR_SLOTS[i];
@@ -176,6 +177,14 @@ extends AbstractContainerMenu {
 
     public int getSelectedLoadout() {
         return this.menuData.get(0);
+    }
+
+    public int getActiveLoadout() {
+        return this.menuData.get(1);
+    }
+
+    public boolean isViewingActiveLoadout() {
+        return this.getSelectedLoadout() == this.getActiveLoadout();
     }
 
     private void loadSelectedLoadout() {

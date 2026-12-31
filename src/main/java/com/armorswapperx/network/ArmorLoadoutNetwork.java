@@ -19,6 +19,7 @@
 package com.armorswapperx.network;
 
 import com.armorswapperx.ArmorLoadoutItem;
+import com.armorswapperx.ArmorSwapperSounds;
 import com.armorswapperx.network.ArmorLoadoutClient;
 import com.armorswapperx.screen.ArmorLoadoutData;
 import java.util.function.Supplier;
@@ -26,6 +27,7 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -115,6 +117,7 @@ public final class ArmorLoadoutNetwork {
         ItemStack tool = ArmorLoadoutNetwork.getLoadoutItem(player, toolSlot);
         if (tool.isEmpty()) {
             player.displayClientMessage((Component)Component.translatable((String)"message.armorswapperx.item_required"), true);
+            player.playNotifySound(ArmorSwapperSounds.UI_ERROR.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
             return;
         }
         EquipmentSlot[] slots = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -124,12 +127,14 @@ public final class ArmorLoadoutNetwork {
         }
         if (ArmorLoadoutData.isLoadoutEmpty(tool, loadout)) {
             player.displayClientMessage((Component)Component.translatable("message.armorswapperx.empty_loadout"), true);
+            player.playNotifySound(ArmorSwapperSounds.UI_ERROR.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
             return;
         }
         for (EquipmentSlot slot : slots) {
             ItemStack equipped = player.getItemBySlot(slot);
             if (!equipped.isEmpty() && EnchantmentHelper.hasBindingCurse(equipped)) {
                 player.displayClientMessage((Component)Component.translatable("message.armorswapperx.binding_curse"), true);
+                player.playNotifySound(ArmorSwapperSounds.UI_ERROR.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
                 return;
             }
         }
@@ -150,6 +155,7 @@ public final class ArmorLoadoutNetwork {
             }
             if (freeSlots < occupiedSlots) {
                 player.displayClientMessage((Component)Component.translatable((String)"message.armorswapperx.inventory_full"), true);
+                player.playNotifySound(ArmorSwapperSounds.UI_ERROR.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
                 return;
             }
         }
@@ -172,6 +178,7 @@ public final class ArmorLoadoutNetwork {
         }
         ArmorLoadoutData.setActiveLoadout(tool, loadout);
         player.inventoryMenu.broadcastChanges();
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ArmorSwapperSounds.UI_EQUIP.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
     }
 
     private static void quickUnequip(ServerPlayer player, int toolSlot) {
@@ -180,6 +187,7 @@ public final class ArmorLoadoutNetwork {
         int n = activeLoadout = tool.isEmpty() ? -1 : ArmorLoadoutData.getActiveLoadout(tool);
         if (activeLoadout < 0) {
             player.displayClientMessage((Component)Component.translatable((String)"message.armorswapperx.no_active_loadout"), true);
+            player.playNotifySound(ArmorSwapperSounds.UI_ERROR.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
             return;
         }
         EquipmentSlot[] slots = new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
@@ -212,6 +220,7 @@ public final class ArmorLoadoutNetwork {
             } else {
                 player.displayClientMessage((Component)Component.translatable((String)"message.armorswapperx.no_armor_to_unequip"), true);
             }
+            player.playNotifySound(ArmorSwapperSounds.UI_ERROR.get(), SoundSource.PLAYERS, 0.75F, 1.0F);
             return;
         }
         boolean armorStillEquipped = false;
@@ -227,6 +236,7 @@ public final class ArmorLoadoutNetwork {
             player.displayClientMessage((Component)Component.translatable((String)"message.armorswapperx.binding_curse"), true);
         }
         player.inventoryMenu.broadcastChanges();
+        player.level().playSound(null, player.getX(), player.getY(), player.getZ(), ArmorSwapperSounds.UI_UNEQUIP.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
     }
 
     private static ItemStack takeMatchingInventoryItem(ServerPlayer player, ItemStack expected) {

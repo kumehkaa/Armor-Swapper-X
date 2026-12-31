@@ -46,5 +46,10 @@
   "message.armorswapperx.no_active_loadout": "Equip an Armor Loadout set before using quick unequip.",
   "message.armorswapperx.no_armor_to_unequip": "There is no armor to return to this loadout.",
   "tooltip.armorswapperx.loadout": "Loadout %s: %s",
-  "tooltip.armorswapperx.empty": "Empty"
+  "tooltip.armorswapperx.empty": "Empty",
+  "screen.armorswapperx.quick_hint": "[1-3] Swap · [Tab] View · [ESC] Close",
+  "screen.armorswapperx.preview_badge": "PREVIEW",
+  "screen.armorswapperx.equipped_badge": "EQUIPPED",
+  "screen.armorswapperx.locked_active_hint": "Active set is locked (unequip to edit)",
+  "screen.armorswapperx.empty_slot_short": "EMPTY"
 }

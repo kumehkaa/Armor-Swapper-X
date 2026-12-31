@@ -1,7 +1,7 @@
 # Armor Swapper X
 
 Source mod Armor Swapper X yang dipulihkan dari `armorswapperx-1.0.0.jar`,
-sekarang versi 1.0.1.
+sekarang versi 2.0.0.
 Target: Minecraft Java Edition 1.20.1 dan Minecraft Forge 47.4.29.
 
 ## Bangun dan jalankan

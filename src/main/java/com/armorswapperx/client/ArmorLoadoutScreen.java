@@ -1,94 +1,191 @@
-/*
- * Decompiled with CFR 0.152.
- * 
- * Could not load the following classes:
- *  net.minecraft.client.gui.GuiGraphics
- *  net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
- *  net.minecraft.network.chat.Component
- *  net.minecraft.network.chat.FormattedText
- *  net.minecraft.network.chat.MutableComponent
- *  net.minecraft.world.entity.player.Inventory
- *  net.minecraft.world.inventory.AbstractContainerMenu
- *  net.minecraft.world.inventory.Slot
- */
 package com.armorswapperx.client;
 
+import com.armorswapperx.ArmorSwapperSounds;
 import com.armorswapperx.screen.ArmorLoadoutMenu;
+import net.minecraft.Util;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FormattedText;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 
-public class ArmorLoadoutScreen
-extends AbstractContainerScreen<ArmorLoadoutMenu> {
+import java.util.Locale;
+
+public class ArmorLoadoutScreen extends AbstractContainerScreen<ArmorLoadoutMenu> {
+    private static final int TAB_WIDTH = 52;
+    private static final int TAB_HEIGHT = 18;
+    private static final int TAB_GAP = 6;
+    private static final int TAB_TOP = 26;
+
+    private long openTimeMs;
+    private boolean openedSoundPlayed;
+    private int lastHoveredTab = -1;
+
     public ArmorLoadoutScreen(ArmorLoadoutMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
         this.imageWidth = 210;
-        this.imageHeight = 210;
-        this.inventoryLabelY = 99;
+        this.imageHeight = 200;
+        this.inventoryLabelY = 100;
     }
 
+    @Override
+    protected void init() {
+        super.init();
+        if (!this.openedSoundPlayed) {
+            this.openTimeMs = Util.getMillis();
+            this.openedSoundPlayed = true;
+            SaoUiRenderer.playUiSound(ArmorSwapperSounds.UI_OPEN.get(), 1.0F, 0.68F);
+        }
+    }
+
+    @Override
+    public void removed() {
+        SaoUiRenderer.playUiSound(ArmorSwapperSounds.UI_CLOSE.get(), 1.0F, 0.55F);
+        super.removed();
+    }
+
+    @Override
+    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        this.renderBackground(graphics);
+        super.render(graphics, mouseX, mouseY, partialTick);
+        this.renderTooltip(graphics, mouseX, mouseY);
+    }
+
+    @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
+        float elapsedSec = Math.max(0.0F, (Util.getMillis() - this.openTimeMs) / 1000.0F);
+        float anim = SaoUiRenderer.easeOutCubic(elapsedSec / 0.18F);
+
         int left = this.leftPos;
         int top = this.topPos;
-        graphics.fill(left, top, left + this.imageWidth, top + this.imageHeight, -15394529);
-        graphics.fill(left + 1, top + 1, left + this.imageWidth - 1, top + 21, -14538702);
-        graphics.fill(left + 8, top + 46, left + this.imageWidth - 8, top + 91, -14670547);
-        graphics.fill(left + 8, top + 94, left + this.imageWidth - 8, top + this.imageHeight - 8, -14670547);
-        graphics.fill(left + 8, top + 45, left + this.imageWidth - 8, top + 46, -12498601);
-        graphics.fill(left + 8, top + 92, left + this.imageWidth - 8, top + 93, -12498601);
-        int tabWidth = 44;
-        int tabGap = 6;
-        int tabStart = (this.imageWidth - (3 * tabWidth + 2 * tabGap)) / 2;
+        int activeLoadout = this.menu.getActiveLoadout();
+        int selectedLoadout = this.menu.getSelectedLoadout();
+        boolean locked = this.menu.isViewingActiveLoadout();
+
+        // Main SAO Aincrad frosted glass window
+        SaoUiRenderer.drawFrostedPanel(graphics, left, top, this.imageWidth, this.imageHeight, anim, locked);
+        SaoUiRenderer.drawCornerBrackets(graphics, left - 2, top - 2, this.imageWidth + 4, this.imageHeight + 4,
+                7, 2, SaoUiRenderer.withAlpha(locked ? SaoUiRenderer.GOLD_LIGHT : SaoUiRenderer.CYAN_LIGHT, 0.8F * anim));
+
+        // Dark charcoal-slate header strip with gold/cyan accent line
+        SaoUiRenderer.drawDarkHeader(graphics, left, top, this.imageWidth, 22, anim, locked ? SaoUiRenderer.GOLD : SaoUiRenderer.CYAN);
+        SaoUiRenderer.drawDiamond(graphics, left + 10, top + 10.5F, 2.8F,
+                SaoUiRenderer.withAlpha(locked ? SaoUiRenderer.GOLD_LIGHT : SaoUiRenderer.CYAN_LIGHT, anim));
+
+        // 3 Aincrad Set Tabs
+        int tabStart = this.tabStartX();
+        int hoveredTab = -1;
         for (int i = 0; i < 3; ++i) {
-            boolean hovered;
-            int x = left + tabStart + i * (tabWidth + tabGap);
-            boolean selected = i == ((ArmorLoadoutMenu)this.menu).getSelectedLoadout();
-            boolean bl = hovered = mouseX >= x && mouseX < x + tabWidth && mouseY >= top + 25 && mouseY < top + 44;
-            int color = selected ? -2578097 : (hovered ? -10919053 : -13354170);
-            graphics.fill(x - 1, top + 24, x + tabWidth + 1, top + 45, selected ? -1194378 : -15262943);
-            graphics.fill(x, top + 25, x + tabWidth, top + 44, color);
-            graphics.drawCenteredString(this.font, Integer.toString(i + 1), x + tabWidth / 2, top + 30, selected ? -15065822 : -1578256);
+            int tx = left + tabStart + i * (TAB_WIDTH + TAB_GAP);
+            int ty = top + TAB_TOP;
+            boolean selected = i == selectedLoadout;
+            boolean isActiveSet = i == activeLoadout;
+            boolean hovered = mouseX >= tx && mouseX < tx + TAB_WIDTH && mouseY >= ty && mouseY < ty + TAB_HEIGHT;
+            if (hovered) {
+                hoveredTab = i;
+            }
+
+            int fillTop = selected ? SaoUiRenderer.GOLD_TOP : (hovered ? 0xE8E6EEF8 : 0xE02D3542);
+            int fillBot = selected ? SaoUiRenderer.GOLD_BOT : (hovered ? 0xE8CFDCEB : 0xE0202630);
+            int border = selected ? SaoUiRenderer.GOLD_LIGHT : (isActiveSet ? SaoUiRenderer.GOLD : (hovered ? SaoUiRenderer.CYAN : SaoUiRenderer.BORDER_SLATE));
+            graphics.fillGradient(tx, ty, tx + TAB_WIDTH, ty + TAB_HEIGHT,
+                    SaoUiRenderer.withAlpha(fillTop, anim), SaoUiRenderer.withAlpha(fillBot, anim));
+            SaoUiRenderer.drawBorder(graphics, tx, ty, TAB_WIDTH, TAB_HEIGHT, SaoUiRenderer.withAlpha(border, anim));
+
+            if (isActiveSet) {
+                SaoUiRenderer.drawDiamond(graphics, tx + 8, ty + TAB_HEIGHT / 2.0F, 2.5F,
+                        SaoUiRenderer.withAlpha(selected ? 0xFFFFFFFF : SaoUiRenderer.GOLD_LIGHT, anim));
+            }
+
+            String tabText = "SET " + (i + 1);
+            int textColor = selected ? SaoUiRenderer.TEXT_DARK : (hovered ? SaoUiRenderer.TEXT_DARK : SaoUiRenderer.TEXT_LIGHT);
+            boolean textShadow = !selected && !hovered;
+            graphics.drawString(this.font, tabText,
+                    tx + (TAB_WIDTH - this.font.width(tabText)) / 2 + (isActiveSet ? 3 : 0),
+                    ty + 5, SaoUiRenderer.withAlpha(textColor, anim), textShadow);
         }
-        graphics.drawCenteredString(this.font, (Component)Component.translatable((String)"screen.armorswapperx.helmet"), left + 52, top + 48, -4208943);
-        graphics.drawCenteredString(this.font, (Component)Component.translatable((String)"screen.armorswapperx.chestplate"), left + 88, top + 48, -4208943);
-        graphics.drawCenteredString(this.font, (Component)Component.translatable((String)"screen.armorswapperx.leggings"), left + 124, top + 48, -4208943);
-        graphics.drawCenteredString(this.font, (Component)Component.translatable((String)"screen.armorswapperx.boots"), left + 160, top + 48, -4208943);
-        graphics.drawString(this.font, (Component)Component.translatable((String)"screen.armorswapperx.drag_hint"), left + 10, top + 82, -7366490, false);
-        for (Slot slot : ((ArmorLoadoutMenu)this.menu).slots) {
-            int x = left + slot.x;
-            int y = top + slot.y;
-            graphics.fill(x - 1, y - 1, x + 17, y + 17, -15657702);
-            graphics.fill(x, y, x + 16, y + 16, slot.hasItem() ? -12959154 : -14012359);
+
+        if (hoveredTab != this.lastHoveredTab) {
+            if (hoveredTab >= 0) {
+                SaoUiRenderer.playUiSound(ArmorSwapperSounds.UI_HOVER.get(), 1.0F + hoveredTab * 0.04F, 0.35F);
+            }
+            this.lastHoveredTab = hoveredTab;
+        }
+
+        // Armor loadout section recessed panel
+        graphics.fill(left + 10, top + 47, left + this.imageWidth - 10, top + 95,
+                SaoUiRenderer.withAlpha(locked ? 0x44EBAA1E : 0x26222A35, anim));
+        SaoUiRenderer.drawBorder(graphics, left + 10, top + 47, this.imageWidth - 20, 48,
+                SaoUiRenderer.withAlpha(locked ? SaoUiRenderer.GOLD : SaoUiRenderer.DIVIDER, anim));
+
+        // Subtle armor slot column labels
+        int labelColor = SaoUiRenderer.withAlpha(locked ? SaoUiRenderer.GOLD_DARK : SaoUiRenderer.TEXT_MUTED, anim);
+        Component hLbl = Component.translatable("screen.armorswapperx.helmet");
+        Component cLbl = Component.translatable("screen.armorswapperx.chestplate");
+        Component lLbl = Component.translatable("screen.armorswapperx.leggings");
+        Component bLbl = Component.translatable("screen.armorswapperx.boots");
+        graphics.drawString(this.font, hLbl, left + 52 - this.font.width(hLbl) / 2, top + 50, labelColor, false);
+        graphics.drawString(this.font, cLbl, left + 88 - this.font.width(cLbl) / 2, top + 50, labelColor, false);
+        graphics.drawString(this.font, lLbl, left + 124 - this.font.width(lLbl) / 2, top + 50, labelColor, false);
+        graphics.drawString(this.font, bLbl, left + 160 - this.font.width(bLbl) / 2, top + 50, labelColor, false);
+
+        Component hint = locked
+                ? Component.translatable("screen.armorswapperx.locked_active_hint")
+                : Component.translatable("screen.armorswapperx.drag_hint");
+        String hintStr = this.font.plainSubstrByWidth(hint.getString(), this.imageWidth - 28);
+        graphics.drawString(this.font, hintStr, left + (this.imageWidth - this.font.width(hintStr)) / 2, top + 83,
+                SaoUiRenderer.withAlpha(locked ? SaoUiRenderer.GOLD_DARK : SaoUiRenderer.TEXT_MUTED, anim), false);
+
+        // Inventory divider accent
+        graphics.fill(left + 10, top + 98, left + this.imageWidth - 10, top + 99, SaoUiRenderer.withAlpha(SaoUiRenderer.DIVIDER, anim));
+
+        // Draw crisp recessed SAO slots (first 4 are armor loadout slots)
+        for (int idx = 0; idx < this.menu.slots.size(); ++idx) {
+            Slot slot = this.menu.slots.get(idx);
+            int sx = left + slot.x;
+            int sy = top + slot.y;
+            boolean slotLocked = locked && idx < 4;
+            SaoUiRenderer.drawSlotFrame(graphics, sx, sy, 16, slot.hasItem(), slotLocked);
         }
     }
 
+    @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        graphics.drawString(this.font, this.title, 10, 7, -723206, false);
-        MutableComponent selectedSet = Component.translatable((String)"screen.armorswapperx.selected_set", (Object[])new Object[]{((ArmorLoadoutMenu)this.menu).getSelectedLoadout() + 1});
-        graphics.drawString(this.font, (Component)selectedSet, this.imageWidth - 10 - this.font.width((FormattedText)selectedSet), 9, -1788068, false);
-        graphics.drawString(this.font, this.playerInventoryTitle, 8, this.inventoryLabelY, -1, false);
+        String titleUpper = this.title.getString().toUpperCase(Locale.ROOT);
+        graphics.drawString(this.font, titleUpper, 17, 7, SaoUiRenderer.TEXT_LIGHT, false);
+
+        Component selectedSet = Component.translatable("screen.armorswapperx.selected_set", this.menu.getSelectedLoadout() + 1);
+        int badgeW = this.font.width(selectedSet) + 10;
+        int bx = this.imageWidth - badgeW - 6;
+        boolean locked = this.menu.isViewingActiveLoadout();
+        graphics.fill(bx, 5, bx + badgeW, 17, locked ? SaoUiRenderer.GOLD : SaoUiRenderer.CYAN);
+        graphics.drawString(this.font, selectedSet, bx + (badgeW - this.font.width(selectedSet)) / 2, 7, SaoUiRenderer.TEXT_DARK, false);
+
+        graphics.drawString(this.font, this.playerInventoryTitle, 26, this.inventoryLabelY, SaoUiRenderer.TEXT_MUTED, false);
     }
 
+    @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
-            int loadout;
-            int relativeX = (int)mouseX - this.leftPos;
-            int relativeY = (int)mouseY - this.topPos;
-            int tabWidth = 44;
-            int tabGap = 6;
-            int tabStart = (this.imageWidth - (3 * tabWidth + 2 * tabGap)) / 2;
+            int relativeX = (int) mouseX - this.leftPos;
+            int relativeY = (int) mouseY - this.topPos;
+            int tabStart = this.tabStartX();
             int offset = relativeX - tabStart;
-            if (relativeY >= 25 && relativeY < 44 && offset >= 0 && (loadout = offset / (tabWidth + tabGap)) >= 0 && loadout < 3 && offset % (tabWidth + tabGap) < tabWidth) {
-                this.minecraft.gameMode.handleInventoryButtonClick(((ArmorLoadoutMenu)this.menu).containerId, loadout);
-                return true;
+            if (relativeY >= TAB_TOP && relativeY < TAB_TOP + TAB_HEIGHT && offset >= 0) {
+                int loadout = offset / (TAB_WIDTH + TAB_GAP);
+                if (loadout >= 0 && loadout < 3 && offset % (TAB_WIDTH + TAB_GAP) < TAB_WIDTH) {
+                    if (loadout != this.menu.getSelectedLoadout()) {
+                        SaoUiRenderer.playUiSound(ArmorSwapperSounds.UI_TAB.get(), 0.96F + loadout * 0.05F, 0.65F);
+                        this.minecraft.gameMode.handleInventoryButtonClick(this.menu.containerId, loadout);
+                    }
+                    return true;
+                }
             }
         }
         return super.mouseClicked(mouseX, mouseY, button);
     }
 
+    private int tabStartX() {
+        return (this.imageWidth - (3 * TAB_WIDTH + 2 * TAB_GAP)) / 2;
+    }
 }
-
